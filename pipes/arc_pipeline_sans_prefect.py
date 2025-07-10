@@ -265,7 +265,7 @@ def merge_divalto_and_arc_df(divalto_df: pd.DataFrame, arc_df: pd.DataFrame, mer
         suffixes=(suffix_df1, suffix_df2)  # Suffixes pour les colonnes en doublon
     )
     
-    return merged_df
+    return merged_df.drop_duplicates()
 
 
 def save_results_as_csv(merged_df: pd.DataFrame, output_path: str):
