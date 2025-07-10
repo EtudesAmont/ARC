@@ -215,7 +215,7 @@ def extract_arc_data_to_df(
     merge_column: str,
     supplier: str) -> Optional[pd.DataFrame]:
     # Initialisation avec chargement automatique des prompts
-    ai = OpenAIWrapper(model="gpt-4o", temperature=0.1)
+    ai = OpenAIWrapper(model="gpt-4.1-2025-04-14", temperature=0.1)
     
     # Chargement automatique depuis le répertoire prompts/
     ai.auto_load_prompts()
@@ -269,7 +269,7 @@ def merge_divalto_and_arc_df(divalto_df: pd.DataFrame, arc_df: pd.DataFrame, mer
 
 
 def save_results_as_csv(merged_df: pd.DataFrame, output_path: str):
-    merged_df.to_csv(output_path, index=False)
+    merged_df.to_csv(output_path, index=False, encoding='utf-8', sep=';')
 
 
 def run_arc_pipeline(path_pdf: str, supplier: str, skip_conversion: bool = False):
@@ -290,7 +290,7 @@ def run_arc_pipeline(path_pdf: str, supplier: str, skip_conversion: bool = False
         markdown_path = convert_pdf_to_markdown(new_path_pdf)
     else:
         # Si on saute la conversion, le fichier est déjà au format Markdown
-        markdown_path = path_pdf
+        markdown_path = f"{os.getenv('DATA_DIR')}/raw/{supplier}_{os.path.basename(path_pdf).split('.')[0]}.md"
     
     #STEP 2: Clean Document
     print("=============================================================================")

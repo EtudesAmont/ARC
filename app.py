@@ -162,6 +162,9 @@ if uploaded_file:
     with open(file_path, "wb") as f:
         f.write(uploaded_file.getbuffer())
     
+    # Option pour sauter la conversion PDF vers Markdown
+    skip_conversion = st.checkbox("Sauter la conversion PDF vers Markdown", value=False)
+    
     # Bouton pour lancer l'extraction
     if st.button("Lancer l'extraction"):
         # Afficher une barre de progression
@@ -218,7 +221,7 @@ if uploaded_file:
                     # Calculer le nouveau nom de fichier après ajout du préfixe fournisseur
                     new_filename = f"{supplier}_{file_path.name}"
                     processed_file_path = os.path.join(directory, new_filename)
-                    result_df = run_arc_pipeline(str(file_path), supplier)
+                    result_df = run_arc_pipeline(str(file_path), supplier, skip_conversion=skip_conversion)
                 else:
                     # Fichier déjà en markdown
                     cleaned_path = clean_document(str(file_path))
@@ -227,6 +230,7 @@ if uploaded_file:
                     processed_file_path = file_path
                     # Garder une référence au fichier original aussi
                     original_file_path = file_path
+                    # Pour les fichiers MD, on force skip_conversion=True car ce sont déjà des fichiers Markdown
                     result_df = run_arc_pipeline(str(file_path), supplier, skip_conversion=True)
                     
                 progress_bar.progress(100)

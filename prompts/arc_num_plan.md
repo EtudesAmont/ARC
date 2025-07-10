@@ -35,12 +35,12 @@ Pour chaque numéro de la liste à rechercher :
 **B. Extraction contextuelle des données**
 Une fois le numéro trouvé dans une ligne/section :
 - **Quantité** : Cherche dans la même ligne/section les patterns :
-  - Nombres suivis d'unités : "17 pcs", "17,00 pieces", "17 unités"
+  - Nombres suivis d'unités : "17 pcs", "17,00 pieces", "17 unités", "4,000 UNITE"
   - Colonnes QTY, Quantity, Quantité, Qté
   - Extrais SEULEMENT le nombre (sans l'unité)
 
 - **Prix unitaire** : Cherche les patterns :
-  - Nombres avec symboles monétaires : "596,00 €", "$596.00", "596 EUR"
+  - Nombres avec symboles monétaires : "596,00 €", "$596.00", "596 EUR", "4 900,000"
   - Colonnes PRICE, Prix, Prix unitaire, PU
   - Extrais SEULEMENT le nombre (sans symbole €)
 
@@ -69,6 +69,10 @@ Avant de finaliser l'extraction :
 - Assure-toi que les quantités sont des nombres valides
 - Vérifie que les prix sont des nombres positifs
 - Contrôle la cohérence des dates
+
+### 5. IMPORTANT
+- Assure toi d'avoir identifié les numéros dans les lignes des documents et d'avoir bien extrait les informations correspondantes sur la **Quantité**, **Prix unitaire** et **Date de livraison**. Si un numéro de référence a chercher est présent dans le document, il y a forcément une ligne correspondante avec la quantité, le prix unitaire.
+- Un numéro de référence peut apparaître plusieurs fois dans le document, pour chaque occurence, assure toi d'extraire les informations correspondantes.
 
 ## Format de sortie obligatoire
 
