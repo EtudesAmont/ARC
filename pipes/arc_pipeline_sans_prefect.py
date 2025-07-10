@@ -114,7 +114,7 @@ def clean_document(markdown_path: str) -> str:
         raise
 
 
-def extract_order_number(cleaned_file_path: str, supplier: str) -> Optional[str]:
+def extract_order_number(cleaned_file_path: str, supplier: str, slicing_ind: int = 600) -> Optional[str]:
     """
     Extrait le numéro de commande d'un document avec gestion améliorée des prompts par fournisseur
     
@@ -137,7 +137,7 @@ def extract_order_number(cleaned_file_path: str, supplier: str) -> Optional[str]
         result = ai.generate(
             prompt_name="default_order_extraction",
             variables={
-                "document_content": document_content[:600],
+                "document_content": document_content[:slicing_ind],
                 "order_number_extraction_instructions": json.load(open("config/mapping_suppliers.json"))[supplier]["instruction_order_number"]
             },
             output_format=OutputFormat.JSON,
@@ -269,7 +269,7 @@ def merge_divalto_and_arc_df(divalto_df: pd.DataFrame, arc_df: pd.DataFrame, mer
 
 
 def save_results_as_csv(merged_df: pd.DataFrame, output_path: str):
-    merged_df.to_csv(output_path, index=False, encoding='utf-8', sep=';')
+    merged_df.to_csv(output_path, index=False, sep=';')
 
 
 def run_arc_pipeline(path_pdf: str, supplier: str, skip_conversion: bool = False):
@@ -301,7 +301,10 @@ def run_arc_pipeline(path_pdf: str, supplier: str, skip_conversion: bool = False
     print("=============================================================================")
     print('STEP 3: Extract Order Number')
     print("=============================================================================")
-    order_number = extract_order_number(cleaned_file_path, supplier)
+    order_number = extract_order_number(cleaned_file_path, supplier, slicing_ind=600)
+    if order_number['order_number'] is None:
+        order_number = extract_order_number(markdown_path, supplier, slicing_ind=20935)
+        logger.info("Numéro de commande non trouvé via le traitement du fichier processed. Traitement via fichier raw")
     logger.info(f"Numéro de commande extrait: {order_number}")
     #STEP 4: Extract Divalto Data
     print("=============================================================================")
