@@ -1,7 +1,7 @@
-# ARC Pipeline - Application Flask
+# ARC Pipeline - Application Streamlit
 
 ## Description
-Cette application Flask est une refonte de l'application Streamlit originale pour le traitement des documents ARC. 
+Cette application Streamlit permet le traitement des documents ARC. 
 Elle permet l'upload de fichiers PDF/Markdown, la configuration des paramètres fournisseurs, 
 et l'extraction de données à travers le pipeline ARC.
 
@@ -15,17 +15,12 @@ ARC2/
 │   ├── raw/              # Fichiers bruts
 │   └── temp/             # Fichiers temporaires
 ├── db/                   # Connecteurs de base de données
-├── flask_app/            # Application Flask
-│   ├── blueprints/       # Modules de l'application
-│   │   ├── api/          # API REST
-│   │   └── main/         # Routes principales
-│   ├── static/           # Fichiers statiques (CSS, JS)
-│   ├── templates/        # Templates HTML
-│   └── __init__.py       # Initialisation de l'application
+├── logs/                 # Logs de l'application
 ├── pipes/                # Pipeline de traitement
 ├── prompts/              # Templates de prompts
 ├── services/             # Services métier
-├── run.py                # Script de démarrage
+├── app.py                # Application Streamlit
+├── start.sh              # Script de démarrage en arrière-plan
 └── requirements.txt      # Dépendances
 ```
 
@@ -56,11 +51,28 @@ config/mapping_suppliers.json
 
 ## Démarrage de l'application
 
+### Méthode 1: Démarrage direct
+
 ```bash
-python run.py
+streamlit run app.py
 ```
 
-L'application sera accessible à l'adresse http://localhost:5000
+L'application sera accessible à l'adresse http://localhost:8501
+
+### Méthode 2: Démarrage en arrière-plan
+
+Pour lancer l'application en arrière-plan (elle continuera à s'exécuter même si le terminal est fermé) :
+
+```bash
+chmod +x start.sh  # Rendre le script exécutable (première fois uniquement)
+./start.sh
+```
+
+L'application sera accessible à l'adresse http://localhost:8502
+
+Les logs seront disponibles dans le dossier `logs/app.log`
+
+Pour arrêter l'application en arrière-plan, utilisez la commande `kill` avec le PID affiché lors du démarrage.
 
 ## Utilisation
 
