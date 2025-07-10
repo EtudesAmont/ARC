@@ -21,15 +21,18 @@ def display_pdf(file_path):
         with open(file_path, "rb") as f:
             base64_pdf = base64.b64encode(f.read()).decode('utf-8')
         
-        # Afficher le PDF en utilisant un objet <iframe>
+        # Afficher le PDF en utilisant un objet <iframe> avec une largeur augmentée
         pdf_display = f'''
-            <iframe
-                src="data:application/pdf;base64,{base64_pdf}"
-                width="100%"
-                height="600px"
-                type="application/pdf"
-            >
-            </iframe>
+            <div style="width: 100%;"> 
+                <iframe
+                    src="data:application/pdf;base64,{base64_pdf}"
+                    width="100%"
+                    height="700px"
+                    type="application/pdf"
+                    style="min-width: 100%;"
+                >
+                </iframe>
+            </div>
         '''
         st.markdown(pdf_display, unsafe_allow_html=True)
         st.caption(f"Fichier affiché: {os.path.basename(file_path)}")
@@ -162,6 +165,20 @@ if uploaded_file:
     with open(file_path, "wb") as f:
         f.write(uploaded_file.getbuffer())
     
+    # Diviser l'affichage en deux colonnes avec plus d'espace pour le PDF
+    left_col, right_col = st.columns([1, 1])
+    
+    # Colonne de gauche : affichage du document source dès l'upload
+    with left_col:
+        st.subheader("Document source")
+        
+        # Afficher le document source dès l'upload
+        if file_path.suffix.lower() == '.pdf':
+            display_pdf(file_path)
+        elif file_path.suffix.lower() == '.md':
+            with open(file_path, "r") as f:
+                st.markdown(f.read())
+    
     # Option pour sauter la conversion PDF vers Markdown
     skip_conversion = st.checkbox("Sauter la conversion PDF vers Markdown", value=False)
     
@@ -187,27 +204,8 @@ if uploaded_file:
             status_text.text("Traitement en cours...")
             progress_bar.progress(25)
             
-            # Diviser l'affichage en deux colonnes
-            left_col, right_col = st.columns([1, 2])
-            
-            # Colonne de gauche : affichage du document source DÈS L'UPLOAD
-            with left_col:
-                st.subheader("Document source")
-                
-                # Afficher le document source dès l'upload
-                if file_path.suffix.lower() == '.pdf':
-                    # Afficher le PDF directement après l'upload
-                    if display_pdf(file_path):
-                        st.caption(f"Fichier PDF uploadé: {file_path.name}")
-                    else:
-                        st.error("Le PDF n'a pas pu être affiché.")
-                else:  # Fichier Markdown
-                    try:
-                        with open(file_path, "r") as md_file:
-                            md_content = md_file.read()
-                        st.text_area("Contenu Markdown", md_content, height=600)
-                    except Exception as e:
-                        st.error(f"Erreur lors de l'affichage du fichier Markdown: {e}")
+            # Utiliser les colonnes déjà créées pour les résultats
+            # La colonne de gauche contient déjà le PDF qui s'affiche automatiquement
             
             # Colonne de droite : traitement et résultats
             with right_col:
@@ -260,13 +258,27 @@ if uploaded_file:
                         csv_path = csv_files[0]
                         st.success(f"CSV généré trouvé: {os.path.basename(csv_path)}")
                         
+                        # Créer un endpoint Streamlit pour servir le fichier CSV
+                        import base64
+                        import uuid
+                        
+                        # Générer un ID unique pour ce téléchargement
+                        download_id = str(uuid.uuid4())
+                        csv_filename = f"resultats_extraction_{os.path.basename(csv_path)}"
+                        
+                        # Lire le fichier CSV en mode binaire et l'encoder en base64
                         with open(csv_path, "rb") as file:
-                            btn = st.download_button(
-                                label="Télécharger en CSV",
-                                data=file,
-                                file_name=f"resultats_extraction_{os.path.basename(csv_path)}",
-                                mime="text/csv",
-                            )
+                            csv_bytes = file.read()
+                            b64 = base64.b64encode(csv_bytes).decode()
+                        
+                        # Créer un lien de téléchargement qui fonctionne sans recharger la page
+                        href = f'<a href="data:text/csv;base64,{b64}" download="{csv_filename}" id="csv_download_{download_id}" style="text-decoration: none;">' \
+                               f'<button style="background-color:#4CAF50; color:white; padding:0.5em 1em; ' \
+                               f'border:none; border-radius:4px; cursor:pointer; font-weight:bold;">' \
+                               f'Télécharger en CSV</button></a>'
+                        
+                        # Afficher le lien de téléchargement
+                        st.markdown(href, unsafe_allow_html=True)
                     else:
                         st.warning("Aucun fichier CSV généré n'a été trouvé.")
                 else:
