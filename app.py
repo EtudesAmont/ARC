@@ -12,7 +12,7 @@ import base64
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
 # Maintenant on peut importer depuis les modules de ARC2
-from pipes.arc_pipeline import run_arc_pipeline, clean_document
+from pipes.arc_pipeline_sans_prefect import run_arc_pipeline, clean_document
 
 # Fonction pour afficher un PDF avec Streamlit
 def display_pdf(file_path):
@@ -92,7 +92,7 @@ with st.sidebar:
                     st.success(f"Fournisseur '{new_supplier_name}' ajouté avec succès!")
                     st.session_state["show_supplier_form"] = False
                     # Force rerun pour actualiser la liste des fournisseurs
-                    st.experimental_rerun()
+                    st.rerun()
                 except Exception as e:
                     st.error(f"Erreur lors de l'enregistrement du fournisseur: {str(e)}")
             
