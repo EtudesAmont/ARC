@@ -1,7 +1,8 @@
 #!/bin/bash
 
 echo "🚀 Démarrage de l'application ARC en arrière-plan"
-
+cd /opt/repo/ARC2
+source .venv/bin/activate
 # Créer un répertoire pour les logs s'il n'existe pas
 mkdir -p logs
 
