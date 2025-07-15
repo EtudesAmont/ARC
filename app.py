@@ -109,8 +109,8 @@ with st.sidebar:
     
     # Affichage des paramètres du fournisseur sélectionné
     if supplier:
-        st.subheader("Paramètres du fournisseur")
-        st.json(suppliers_config[supplier])
+        # st.subheader("Paramètres du fournisseur")
+        # st.json(suppliers_config[supplier])
         
         # Possibilité de modifier les instructions
         st.subheader("Modifier les instructions (optionnel)")
