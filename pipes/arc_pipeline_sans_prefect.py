@@ -15,6 +15,7 @@ from api.openai.llm_caller import OpenAIWrapper, OutputFormat
 from api.llmwhisperer.llmwhisperer_api import WhispererAPI
 from db.sql_server import SQLServerConnector
 from services.document_cleaner import process_markdown_file
+from services.csv_processor import process_csv
 
 from dotenv import load_dotenv
 
@@ -338,7 +339,17 @@ def run_arc_pipeline(path_pdf: str, supplier: str, skip_conversion: bool = False
     print("=============================================================================")
     print('STEP 9: Save results as csv')
     print("=============================================================================")
-    save_results_as_csv(merged_df, output_path=f"{cleaned_file_path.split('.')[0]}.csv")
+    csv_output_path = f"{cleaned_file_path.split('.')[0]}.csv"
+    save_results_as_csv(merged_df, output_path=csv_output_path)
+    
+    #STEP 10: Post-process CSV
+    print("=============================================================================")
+    print('STEP 10: Post-process CSV')
+    print("=============================================================================")
+    processed_csv_path = f"{cleaned_file_path.split('.')[0]}_processed.csv"
+    process_csv(csv_output_path, processed_csv_path)
+    logger.info(f"✅ CSV post-traité sauvegardé: {processed_csv_path}")
+    
     return merged_df
 
 # Lancement du pipeline
