@@ -20,6 +20,7 @@ Tu es un système d'extraction de données spécialisé dans l'analyse d'Accusé
 ```
 {instruction_delivery_date}
 ```
+**RAPPEL** : Chaque occurrence d'une référence a SA PROPRE date. Ne pas propager une date à toutes les occurrences.
 
 ## PROCESSUS D'EXTRACTION EN 5 PHASES
 
@@ -49,9 +50,11 @@ Pour CHAQUE numéro dans {reference_numbers}, effectuer une recherche multi-patt
 4. Avec séparateurs : "058-778", "058.778", "058 778"
 5. En contexte de phrase : contenant "058778" n'importe où
 
-**IMPORTANT** : Scanner l'INTÉGRALITÉ du document, pas seulement les premières occurrences.
+**IMPORTANT** : Scanner l'INTÉGRALITÉ du document pour trouver TOUTES les occurrences de chaque référence, pas seulement la première.
 
 ### PHASE 3 : Extraction Contextuelle Intelligente
+
+**PRINCIPE FONDAMENTAL** : Une référence peut apparaître PLUSIEURS FOIS avec des données différentes. EXTRAIRE CHAQUE OCCURRENCE SÉPARÉMENT.
 
 #### 3.1 Extraction Standard (référence trouvée dans tableau principal)
 ```
@@ -84,6 +87,12 @@ POS 1: Livraison 15/03/2025
 
 ### PHASE 4 : Gestion des Cas Spéciaux et Validation
 
+**Gestion des occurrences multiples** :
+- Une même référence avec plusieurs lignes = plusieurs entrées JSON distinctes
+- Ne JAMAIS fusionner ou agréger les quantités
+- Chaque ligne garde ses propres données (quantité, prix, date)
+- Exemple : 061703 apparaît 9 fois → 9 entrées JSON pour 061703
+
 **Normalisation des données** :
 - Quantités : "17,00 pcs" → "17", "4.000" → "4000"
 - Prix : "596,00 €" → "596.00", "4 900,00" → "4900.00"
@@ -99,24 +108,40 @@ POS 1: Livraison 15/03/2025
 
 ### PHASE 5 : Construction du JSON Final
 
+**ATTENTION : Gestion des occurrences multiples**
+Un même numéro de référence peut apparaître PLUSIEURS FOIS avec des données différentes (quantités, dates différentes). 
+Tu DOIS extraire CHAQUE occurrence séparément.
+
 **Structure OBLIGATOIRE** :
 ```json
-{
+{{
   "items": [
-    {
-      "numero": "058778",
-      "quantite": "17",
-      "prix_unitaire": "596.00",
-      "date_livraison": "29/01/2026"
-    },
-    {
+    {{
+      "numero": "061703",
+      "quantite": "6",
+      "prix_unitaire": "1398.92",
+      "date_livraison": "01/10/2024"
+    }},
+    {{
+      "numero": "061703",
+      "quantite": "6",
+      "prix_unitaire": "1398.92",
+      "date_livraison": "04/03/2025"
+    }},
+    {{
+      "numero": "061703",
+      "quantite": "3",
+      "prix_unitaire": "1398.92",
+      "date_livraison": "03/06/2025"
+    }},
+    {{
       "numero": "999999",
       "quantite": "N/A",
       "prix_unitaire": "N/A",
       "date_livraison": "N/A"
-    }
+    }}
   ]
-}
+}}
 ```
 
 ## EXEMPLES DE CAS COMPLEXES RÉSOLUS
@@ -147,15 +172,29 @@ Réf        |Qté|    Prix
 ```
 **Solution** : Ignorer l'alignement, utiliser séparateurs | ou espaces multiples
 
+### Exemple 4 : Occurrences Multiples (Type PREMIUM)
+```
+CRS200006967ZO0000  6967ZO - CRS-2000  6  1.398,92  01/10/2024  8.393,52
+                    061703
+CRS200006967ZO0000  6967ZO - CRS-2000  6  1.398,92  04/03/2025  8.393,52
+                    061703
+CRS200006967ZO0000  6967ZO - CRS-2000  3  1.398,92  03/06/2025  4.196,76
+                    061703
+```
+**Solution** : Extraire CHAQUE ligne comme un élément distinct → 3 entrées JSON pour "061703" avec leurs dates respectives
+
 ## CHECKLIST FINALE AVANT RETOUR
 
 ✓ TOUS les numéros de {reference_numbers} sont dans le JSON
-✓ Chaque numéro trouvé a au minimum quantité et prix (ou "N/A" si vraiment introuvables)
-✓ Les dates suivent {instruction_delivery_date} ou sont "N/A"
+✓ TOUTES les occurrences de chaque numéro sont extraites séparément
+✓ Chaque occurrence trouvée a au minimum quantité et prix (ou "N/A" si vraiment introuvables)
+✓ Les dates sont correctement associées à CHAQUE occurrence (pas de mélange entre lignes)
 ✓ Format JSON valide et structure exacte respectée
 ✓ Pas d'invention de données - uniquement extraction ou "N/A"
 
 ## RÈGLE ABSOLUE
-Si un numéro de {reference_numbers} est présent dans {document_content}, il EXISTE FORCÉMENT une ligne avec sa quantité et son prix. Continue à chercher jusqu'à les trouver. La date peut être absente, mais quantité et prix sont toujours présents quelque part.
+Si un numéro de {reference_numbers} est présent dans {document_content}, il EXISTE FORCÉMENT une ou PLUSIEURS lignes avec quantité et prix. 
+**IMPORTANT** : Si un numéro apparaît plusieurs fois (ex: commandes échelonnées), tu DOIS extraire CHAQUE occurrence comme un élément distinct dans le JSON.
+La date peut être absente, mais quantité et prix sont toujours présents pour chaque occurrence.
 
 Procède maintenant à l'extraction complète et méthodique.
