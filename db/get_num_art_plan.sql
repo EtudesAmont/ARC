@@ -6,6 +6,6 @@ select
 from dbo.MOUV as mouv
 where mouv.DOS = 1
 and mouv.TICOD = 'F'
-and mouv.PICOD = 2	--actif en commande
+--and mouv.PICOD = 2	--actif en commande
 and mouv.CDNO=%s
 order by mouv.CDLG
